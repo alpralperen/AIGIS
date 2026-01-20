@@ -1,136 +1,1058 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AIGIS - İş Güvenliği Paneli</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AIGIS - Akıllı İş Güvenliği Sistemi</title>
     <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap"
       rel="stylesheet"
     />
+
     <style>
+      :root {
+        --bg0: #05081a;
+        --bg1: #0a1030;
+        --bg2: #0d1b3d;
+        --card: #0f1b3c;
+        --card2: #0d1733;
+        --line: rgba(255, 255, 255, 0.1);
+        --text: #eef3ff;
+        --muted: #cbd6ff;
+        --muted2: #9fb2ff;
+        --accent: #00bfff;
+        --accent2: #2b7cff;
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+        --header-h: 84px;
+        --radius: 18px;
+        --max: 1180px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
       body {
-        background-color: #f4f6f9;
+        font-family: "Inter", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(
+            1200px 600px at 20% 10%,
+            rgba(0, 191, 255, 0.15),
+            transparent 60%
+          ),
+          radial-gradient(
+            900px 700px at 80% 20%,
+            rgba(43, 124, 255, 0.18),
+            transparent 55%
+          ),
+          linear-gradient(120deg, var(--bg0), var(--bg2));
+        overflow-x: hidden;
+        padding-top: var(--header-h);
       }
-      .camera-box {
-        border: 3px solid #333;
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(white, transparent 70%) 6px 8px/3px 3px
+          repeat;
+        opacity: 0.045;
+        z-index: -3;
+        pointer-events: none;
+        animation: stars 10s linear infinite;
+      }
+      @keyframes stars {
+        from {
+          background-position: 0 0;
+        }
+        to {
+          background-position: 1100px 600px;
+        }
+      }
+
+      header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: var(--header-h);
+        display: flex;
+        align-items: center;
+        background: rgba(5, 8, 26, 0.55);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        z-index: 999;
+        transition: 0.35s ease;
+      }
+      header.scrolled {
+        background: rgba(10, 16, 48, 0.86);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      }
+      .wrap {
+        width: min(var(--max), calc(100% - 40px));
+        margin: 0 auto;
+      }
+      .head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 220px;
+      }
+      .brand img {
+        width: 46px;
+        height: 46px;
+        object-fit: contain;
+      }
+      .brand b {
+        color: var(--accent);
+        font-weight: 800;
+        letter-spacing: 0.2px;
+        font-size: 1.05rem;
+        white-space: nowrap;
+      }
+
+      nav {
+        max-width: 100%;
+      }
+      nav ul {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 22px;
+      }
+      nav a {
+        color: rgba(238, 243, 255, 0.95);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.98rem;
+        position: relative;
+        padding: 6px 0;
+        white-space: nowrap;
+        transition: 0.25s;
+      }
+      nav a:hover {
+        color: var(--accent);
+      }
+      nav a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -3px;
+        width: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--accent), var(--accent2));
+        transition: 0.25s;
+      }
+      nav a:hover::after {
+        width: 100%;
+      }
+
+      .cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: linear-gradient(
+          90deg,
+          rgba(0, 191, 255, 0.18),
+          rgba(43, 124, 255, 0.18)
+        );
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: var(--text);
+        text-decoration: none;
+        font-weight: 700;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+      }
+      .cta:hover {
+        border-color: rgba(0, 191, 255, 0.45);
+      }
+
+      .hero {
+        position: relative;
+        padding: 54px 0 36px;
+      }
+      .hero .grid {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 28px;
+        align-items: center;
+        min-height: calc(78vh - var(--header-h));
+      }
+
+      .heroLeft {
+        padding: 14px 0;
+      }
+
+      .kicker {
+        display: inline-flex;
+        gap: 10px;
+        align-items: center;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 0.92rem;
+        margin-bottom: 14px;
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 30% 30%, #fff, var(--accent));
+        box-shadow: 0 0 16px rgba(0, 191, 255, 0.45);
+      }
+
+      .hero h1 {
+        font-size: clamp(2.3rem, 4.2vw, 3.4rem);
+        line-height: 1.08;
+        margin-bottom: 14px;
+        font-weight: 800;
+        letter-spacing: -0.6px;
+      }
+      .hero h1 .grad {
+        background: linear-gradient(
+          90deg,
+          var(--accent),
+          var(--accent2),
+          var(--accent)
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-size: 200% auto;
+        animation: shine 4s linear infinite;
+      }
+      @keyframes shine {
+        to {
+          background-position: 200% center;
+        }
+      }
+
+      .lead {
+        color: var(--muted);
+        font-size: 1.07rem;
+        line-height: 1.85;
+        max-width: 720px;
+        margin-bottom: 18px;
+      }
+
+      .bullets {
+        display: grid;
+        gap: 10px;
+        margin: 16px 0 22px;
+        max-width: 720px;
+      }
+      .b {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        padding: 10px 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 14px;
+      }
+      .b i {
+        width: 28px;
+        height: 28px;
         border-radius: 10px;
+        background: rgba(0, 191, 255, 0.14);
+        border: 1px solid rgba(0, 191, 255, 0.25);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-style: normal;
+        box-shadow: 0 0 18px rgba(0, 191, 255, 0.1);
+        flex: 0 0 28px;
+        margin-top: 2px;
+      }
+      .b span {
+        color: rgba(238, 243, 255, 0.92);
+        font-size: 0.98rem;
+        line-height: 1.6;
+      }
+
+      .heroBtns {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 16px;
+        border-radius: 14px;
+        text-decoration: none;
+        font-weight: 800;
+        letter-spacing: 0.2px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        transition: 0.25s;
+        cursor: pointer;
+      }
+      .btnPrimary {
+        background: linear-gradient(
+          90deg,
+          rgba(0, 191, 255, 0.22),
+          rgba(43, 124, 255, 0.22)
+        );
+        color: var(--text);
+        box-shadow: var(--shadow);
+      }
+      .btnPrimary:hover {
+        transform: translateY(-2px);
+        border-color: rgba(0, 191, 255, 0.55);
+      }
+      .btnGhost {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+      }
+      .btnGhost:hover {
+        border-color: rgba(255, 255, 255, 0.22);
+        transform: translateY(-2px);
+      }
+
+      .heroArt {
+        position: relative;
+        border-radius: var(--radius);
         overflow: hidden;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        min-height: 420px;
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background:
+          linear-gradient(
+            180deg,
+            rgba(0, 191, 255, 0.12),
+            rgba(13, 27, 61, 0.1)
+          ),
+          url("/static/hero-bg.png") center/cover no-repeat;
       }
-      .sidebar {
-        height: 85vh;
-        overflow-y: auto;
-        background: white;
-        padding: 15px;
-        border-radius: 10px;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      .heroArt::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          120deg,
+          rgba(5, 8, 26, 0.15),
+          rgba(5, 8, 26, 0.78)
+        );
       }
-      .violation-card {
-        border-left: 5px solid #dc3545;
-        background: #fff;
+      .tagBox {
+        position: absolute;
+        left: 18px;
+        bottom: 18px;
+        right: 18px;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .tag {
+        padding: 12px 12px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .tag b {
+        display: block;
+        color: var(--accent);
+        font-size: 0.95rem;
+        margin-bottom: 4px;
+      }
+      .tag small {
+        color: rgba(238, 243, 255, 0.86);
+        line-height: 1.4;
+        display: block;
+      }
+
+      section {
+        padding: 46px 0;
+      }
+      .titleRow {
+        text-align: center;
+        margin-bottom: 22px;
+      }
+      h2 {
+        font-size: 2.05rem;
+        color: var(--text);
+        font-weight: 800;
+        letter-spacing: -0.4px;
+        margin-bottom: 8px;
+      }
+      .sub {
+        color: var(--muted);
+        max-width: 860px;
+        margin: 0 auto;
+        line-height: 1.85;
+      }
+
+      .why {
+        margin-top: 10px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+      .whyGrid {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 0;
+      }
+      .whyLeft {
+        padding: 28px;
+      }
+      .whyBadge {
+        display: inline-flex;
+        gap: 10px;
+        align-items: center;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(0, 191, 255, 0.1);
+        border: 1px solid rgba(0, 191, 255, 0.18);
+        color: var(--muted);
+        font-weight: 700;
+        font-size: 0.92rem;
+        margin-bottom: 12px;
+      }
+      .whyLeft h3 {
+        font-size: 1.6rem;
+        font-weight: 800;
         margin-bottom: 10px;
-        padding: 10px;
-        border-radius: 5px;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        color: var(--text);
       }
-      .header {
-        background: #2c3e50;
-        color: white;
-        padding: 15px 0;
-        margin-bottom: 20px;
+      .whyLeft p {
+        color: var(--muted);
+        line-height: 1.9;
+        margin-bottom: 14px;
+      }
+      .whyList {
+        display: grid;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .whyItem {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        padding: 12px 12px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .whyItem b {
+        color: var(--accent);
+        font-size: 0.95rem;
+        display: block;
+        margin-bottom: 2px;
+      }
+      .whyItem span {
+        color: rgba(238, 243, 255, 0.9);
+        font-size: 0.97rem;
+        line-height: 1.6;
+        display: block;
+      }
+      .whyIcon {
+        width: 34px;
+        height: 34px;
+        border-radius: 12px;
+        background: rgba(0, 191, 255, 0.12);
+        border: 1px solid rgba(0, 191, 255, 0.22);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 34px;
+        margin-top: 2px;
+      }
+
+      .whyRight {
+        position: relative;
+        min-height: 320px;
+        background:
+          linear-gradient(
+            180deg,
+            rgba(0, 191, 255, 0.1),
+            rgba(13, 27, 61, 0.1)
+          ),
+          url("/static/panel.png") center/cover no-repeat;
+        border-left: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .whyRight::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          120deg,
+          rgba(5, 8, 26, 0.1),
+          rgba(5, 8, 26, 0.55)
+        );
+      }
+
+      .featuresWrap {
+        margin-top: 22px;
+        padding: 34px 0 6px;
+        border-radius: 26px;
+        background:
+          linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.06),
+            rgba(255, 255, 255, 0.03)
+          ),
+          url("/static/hero-bg.png") center/cover no-repeat;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        padding: 0 18px 18px;
+      }
+      .card {
+        background: rgba(8, 14, 38, 0.62);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 18px;
+        padding: 16px;
+        min-height: 210px;
+        position: relative;
+        overflow: hidden;
+        transition: 0.25s ease;
+      }
+      .card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(0, 191, 255, 0.35);
+        box-shadow: 0 0 28px rgba(0, 191, 255, 0.12);
+      }
+      .cardTop {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .ico {
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 191, 255, 0.12);
+        border: 1px solid rgba(0, 191, 255, 0.22);
+        font-size: 20px;
+        flex: 0 0 42px;
+      }
+      .card h4 {
+        font-weight: 800;
+        font-size: 1.05rem;
+        color: var(--text);
+        letter-spacing: -0.2px;
+      }
+      .card p {
+        color: var(--muted);
+        line-height: 1.75;
+        margin-top: 8px;
+        font-size: 0.96rem;
+      }
+      .mini {
+        margin-top: 10px;
+        display: grid;
+        gap: 8px;
+      }
+      .mini li {
+        list-style: none;
+        color: rgba(238, 243, 255, 0.88);
+        font-size: 0.92rem;
+        line-height: 1.55;
+        position: relative;
+        padding-left: 14px;
+      }
+      .mini li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 9px;
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--accent);
+        box-shadow: 0 0 12px rgba(0, 191, 255, 0.35);
+      }
+
+      .panelBox {
+        margin-top: 18px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 22px;
+        padding: 22px;
+        box-shadow: var(--shadow);
+      }
+      .panelBox p {
+        color: var(--muted);
+        line-height: 1.9;
+      }
+      .panelGrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-top: 16px;
+      }
+      .stat {
+        padding: 14px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .stat b {
+        color: var(--accent);
+        display: block;
+        margin-bottom: 6px;
+      }
+      .stat span {
+        color: rgba(238, 243, 255, 0.9);
+        line-height: 1.6;
+        display: block;
+      }
+
+      .contact {
+        display: grid;
+        gap: 12px;
+        margin-top: 16px;
+      }
+      .contact a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 800;
+      }
+      .contact a:hover {
+        text-decoration: underline;
+      }
+
+      footer {
+        margin-top: 26px;
+        padding: 22px 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        color: rgba(159, 178, 255, 0.85);
+        text-align: center;
+        background: rgba(0, 0, 0, 0.25);
+      }
+
+      @media (max-width: 980px) {
+        .hero .grid {
+          grid-template-columns: 1fr;
+          min-height: unset;
+        }
+        .heroArt {
+          min-height: 360px;
+        }
+        .whyGrid {
+          grid-template-columns: 1fr;
+        }
+        .whyRight {
+          min-height: 260px;
+          border-left: none;
+          border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .cards {
+          grid-template-columns: 1fr 1fr;
+        }
+        nav {
+          overflow-x: auto;
+          max-width: 60%;
+        }
+        nav ul {
+          gap: 14px;
+          padding-bottom: 6px;
+        }
+      }
+      @media (max-width: 520px) {
+        .cards {
+          grid-template-columns: 1fr;
+        }
+        .brand {
+          min-width: unset;
+        }
+        .brand b {
+          font-size: 0.98rem;
+        }
+        .heroArt {
+          min-height: 310px;
+        }
+        .panelGrid {
+          grid-template-columns: 1fr;
+        }
       }
     </style>
   </head>
-  <body>
-    <div class="header text-center">
-      <h1>🛡️ AIGIS - Akıllı İş Güvenliği Sistemi</h1>
-      <p>Nişantaşı Üniversitesi - Bitirme Projesi</p>
-    </div>
 
-    <div class="container-fluid">
-      <div class="row">
-        <div class="col-md-8">
-          <div class="card">
-            <div class="card-header bg-dark text-white">
-              📡 Canlı Saha Görüntüsü
+  <body>
+    <header>
+      <div class="wrap head">
+        <div class="brand">
+          <img src="/static/logo.png" alt="AIGIS Logo" />
+          <b>AIGIS Güvenlik</b>
+        </div>
+
+        <nav>
+          <ul>
+            <li><a href="#anasayfa">Ana Sayfa</a></li>
+            <li><a href="#neden">Neden AIGIS?</a></li>
+            <li><a href="#ozellikler">Özellikler</a></li>
+            <li><a href="#panel">Yönetim Paneli</a></li>
+            <li><a href="#iletisim">İletişim</a></li>
+          </ul>
+        </nav>
+
+        <a class="cta" href="yonetim.html">Yönetim Paneli</a>
+      </div>
+    </header>
+
+    <section class="hero" id="anasayfa">
+      <div class="wrap grid">
+        <div class="heroLeft">
+          <div class="kicker">
+            <span class="dot"></span> Yapay Zeka • Gerçek Zamanlı Denetim •
+            Raporlama
+          </div>
+
+          <h1><span class="grad">AIGIS - Akıllı İş Güvenliği Sistemi</span></h1>
+
+          <p class="lead">
+            AIGIS, şantiyelerde iş güvenliğini otomatikleştirmek için
+            tasarlanmış yapay zeka destekli bir sistemdir. Kamera görüntülerini
+            anlık analiz eder; <b>baret</b>, <b>reflektif yelek</b> ve
+            <b>güvenlik kuralları</b> gibi kritik kriterleri takip ederek
+            ihlalleri saniyeler içinde tespit eder. Böylece hem insan hatası
+            azalır hem de denetimler standart ve sürdürülebilir hale gelir.
+          </p>
+
+          <div class="bullets">
+            <div class="b">
+              <i>✓</i
+              ><span
+                ><b>İhlali anında yakala:</b> Kural ihlalini beklemeden tespit
+                eder, kayıt altına alır ve bildirim üretir.</span
+              >
             </div>
-            <div class="card-body text-center">
-              <div class="camera-box">
-                <img
-                  src="{{ url_for('video_feed') }}"
-                  width="100%"
-                  alt="Canlı Kamera"
-                />
-              </div>
+            <div class="b">
+              <i>✓</i
+              ><span
+                ><b>Görsel kanıt + rapor:</b> Olay görseli, zaman bilgisi ve
+                açıklamasıyla rapor oluşturur.</span
+              >
+            </div>
+            <div class="b">
+              <i>✓</i
+              ><span
+                ><b>Yönetici paneli:</b> İhlal trendleri, personel bazlı analiz
+                ve geçmiş kayıtlar tek ekranda.</span
+              >
             </div>
           </div>
 
-          <div class="row mt-3">
-            <div class="col-md-4">
-              <div class="alert alert-primary text-center">
-                <h4>Toplam Personel</h4>
-                <span id="stat-person">0</span>
-              </div>
-            </div>
-            <div class="col-md-4">
-              <div class="alert alert-success text-center">
-                <h4>Güvenli Çalışma</h4>
-                <span id="stat-safe">%85</span>
-              </div>
-            </div>
-            <div class="col-md-4">
-              <div class="alert alert-danger text-center">
-                <h4>Tespit Edilen İhlal</h4>
-                <span id="stat-violation">0</span>
-              </div>
-            </div>
+          <div class="heroBtns">
+            <a class="btn btnPrimary" href="#ozellikler">Özellikleri Gör</a>
+            <a class="btn btnGhost" href="#neden">Neden AIGIS?</a>
           </div>
         </div>
 
-        <div class="col-md-4">
-          <div class="sidebar">
-            <h4 class="text-danger mb-3">⚠️ Son İhlal Kayıtları</h4>
-            <div id="violation-list">
-              <div class="text-center text-muted">Veri bekleniyor...</div>
+        <div class="heroArt" aria-label="AIGIS Görsel">
+          <div class="tagBox">
+            <div class="tag">
+              <b>Gerçek Zamanlı İzleme</b>
+              <small
+                >Kamera akışı üzerinde anlık tespit ve otomatik
+                etiketleme.</small
+              >
+            </div>
+            <div class="tag">
+              <b>Otomatik Kayıt</b>
+              <small
+                >İhlal verisini saklar, raporlar ve yönetim paneline
+                aktarır.</small
+              >
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
+
+    <section id="neden">
+      <div class="wrap">
+        <div class="titleRow">
+          <h2>Neden AIGIS?</h2>
+          <p class="sub">
+            İş güvenliği denetimi çoğu zaman “anlık kontrol” ile sınırlı kalır.
+            AIGIS ise 7/24 aynı standartta izler, ihlali gecikmeden tespit eder
+            ve yöneticinin karar almasını hızlandırır.
+          </p>
+        </div>
+
+        <div class="why">
+          <div class="whyGrid">
+            <div class="whyLeft">
+              <div class="whyBadge">🛡️ Güvenlik kültürünü güçlendirin</div>
+              <h3>
+                Şantiyelerde daha güvenli, daha takip edilebilir bir düzen
+              </h3>
+              <p>
+                AIGIS; kamera görüntülerinden elde ettiği veriyi anlamlı
+                raporlara dönüştürür. Böylece yalnızca “ihlal var/yok” değil,
+                <b>hangi bölgede</b>, <b>hangi saatlerde</b>,
+                <b>hangi tip ihlaller</b> sıklaşıyor gibi kritik sorulara da net
+                cevap verir. Sistem; süreçleri dijitalleştirerek güvenlik
+                farkındalığını artırır.
+              </p>
+
+              <div class="whyList">
+                <div class="whyItem">
+                  <div class="whyIcon">📌</div>
+                  <div>
+                    <b>Hızlı müdahale</b>
+                    <span
+                      >İhlal tespit edildiği anda kayıt oluşturur; yöneticinin
+                      hızlı aksiyon almasını sağlar.</span
+                    >
+                  </div>
+                </div>
+                <div class="whyItem">
+                  <div class="whyIcon">📈</div>
+                  <div>
+                    <b>Veriye dayalı yönetim</b>
+                    <span
+                      >Haftalık/aylık raporlar ile trend analizi yapar,
+                      performans ve risk noktalarını gösterir.</span
+                    >
+                  </div>
+                </div>
+                <div class="whyItem">
+                  <div class="whyIcon">🧾</div>
+                  <div>
+                    <b>Kayıt + kanıt</b>
+                    <span
+                      >Her ihlale ait zaman, bölge ve görsel kanıtı saklayarak
+                      denetimlerde kullanılabilir.</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="whyRight" aria-label="Panel Görsel Alanı"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ozellikler">
+      <div class="wrap">
+        <div class="titleRow">
+          <h2>Sistem Özellikleri</h2>
+          <p class="sub">
+            AIGIS; tespit, kayıt, raporlama ve yönetim süreçlerini tek bir yapı
+            altında toplar. Her bir modül, iş güvenliği ekiplerinin günlük iş
+            yükünü azaltacak şekilde tasarlanmıştır.
+          </p>
+        </div>
+
+        <div class="featuresWrap">
+          <div class="cards">
+            <div class="card">
+              <div class="cardTop">
+                <div class="ico">📹</div>
+                <div>
+                  <h4>Gerçek Zamanlı Analiz</h4>
+                  <small style="color: var(--muted2)"
+                    >Anlık tespit • Sürekli izleme</small
+                  >
+                </div>
+              </div>
+              <p>
+                Kamera akışı üzerinde canlı analiz yapar. Tespit edilen
+                durumları sınıflandırır ve olay geçmişi oluşturarak “ne oldu?”
+                sorusuna net cevap verir.
+              </p>
+              <ul class="mini">
+                <li>Anlık izleme ve otomatik işaretleme</li>
+                <li>Bölge/saha bazlı takip</li>
+                <li>Görsel kanıtla kayıt oluşturma</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="cardTop">
+                <div class="ico">🦺</div>
+                <div>
+                  <h4>Koruyucu Ekipman Kontrolü</h4>
+                  <small style="color: var(--muted2)"
+                    >Baret • Yelek • PPE takibi</small
+                  >
+                </div>
+              </div>
+              <p>
+                Baret ve reflektif yelek gibi temel ekipmanların kullanımını
+                algılar. Eksik ekipman durumlarında ihlal kaydı oluşturur ve
+                rapora dahil eder.
+              </p>
+              <ul class="mini">
+                <li>Baret ve yelek tespiti</li>
+                <li>Ekipman eksikliğinde uyarı</li>
+                <li>İhlal türüne göre sınıflandırma</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="cardTop">
+                <div class="ico">📊</div>
+                <div>
+                  <h4>Otomatik İhlal Kaydı</h4>
+                  <small style="color: var(--muted2)"
+                    >Log • arşiv • rapor</small
+                  >
+                </div>
+              </div>
+              <p>
+                İhlaller otomatik olarak kaydedilir. Tarih/saat, saha bilgisi ve
+                açıklamasıyla raporlanır. Denetim süreçlerini standart hale
+                getirir.
+              </p>
+              <ul class="mini">
+                <li>Zaman damgalı kayıt sistemi</li>
+                <li>Filtreleme ve arşivleme</li>
+                <li>Rapor çıktısı üretme</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="cardTop">
+                <div class="ico">🌐</div>
+                <div>
+                  <h4>Web Tabanlı Arayüz</h4>
+                  <small style="color: var(--muted2)"
+                    >Panel • canlı izleme • geçmiş</small
+                  >
+                </div>
+              </div>
+              <p>
+                Web paneli üzerinden canlı görüntüler, geçmiş kayıtlar ve
+                istatistikler görüntülenir. Yöneticiler için hızlı ve anlaşılır
+                bir kontrol ekranı sunar.
+              </p>
+              <ul class="mini">
+                <li>Canlı izleme ekranı</li>
+                <li>İhlal listesi ve detay sayfası</li>
+                <li>Rapor ve istatistik paneli</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel">
+      <div class="wrap">
+        <div class="titleRow">
+          <h2>Yönetim Paneli</h2>
+          <p class="sub">
+            Yöneticiler için tasarlanan panel; ihlalleri anlık görüntüler,
+            trendleri analiz eder ve raporlamayı kolaylaştırır. Sistem, sahadaki
+            riskleri “veri” ile görünür hale getirerek hızlı karar almayı
+            destekler.
+          </p>
+        </div>
+
+        <div class="panelBox">
+          <p>
+            Panelde; <b>ihlal türü</b>, <b>tarih aralığı</b>,
+            <b>saha/bölge</b> ve <b>personel</b> gibi filtrelerle arama
+            yapılabilir. Ayrıca tekrarlayan ihlallerin yoğunlaştığı alanlar
+            belirlenerek önleyici aksiyon planı çıkarmak kolaylaşır.
+          </p>
+
+          <div class="panelGrid">
+            <div class="stat">
+              <b>📌 Anlık İhlal Takibi</b>
+              <span
+                >Son ihlaller, görsel kanıt ve açıklamasıyla tek ekranda
+                görünür.</span
+              >
+            </div>
+            <div class="stat">
+              <b>📈 Trend Analizi</b>
+              <span
+                >Haftalık/aylık artış-azalış grafikleriyle riskli saatler ve
+                alanlar tespit edilir.</span
+              >
+            </div>
+            <div class="stat">
+              <b>🧾 Raporlama</b>
+              <span
+                >Denetim raporları ve kayıtlar düzenli şekilde arşivlenir,
+                ihtiyaç anında çıkarılır.</span
+              >
+            </div>
+            <div class="stat">
+              <b>🔎 Akıllı Filtreleme</b>
+              <span
+                >İhlal türü, saha, tarih ve personel bazlı filtrelerle hızlı
+                arama yapılır.</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="iletisim">
+      <div class="wrap">
+        <div class="titleRow">
+          <h2>İletişim</h2>
+          <p class="sub">
+            AIGIS hakkında demo, sunum veya proje detayları için bizimle
+            iletişime geçebilirsin. Dilersen e-posta ile hızlıca dönüş yapalım.
+          </p>
+        </div>
+
+        <div class="panelBox">
+          <div class="contact">
+            <div>
+              <b style="color: var(--accent)">E-posta:</b>
+              <a href="mailto:info@aigis.com">info@aigis.com</a>
+            </div>
+            <div style="color: var(--muted)">
+              Konum: Türkiye • Şantiye Güvenliği / Yapay Zeka Çözümü
+            </div>
+            <div style="color: var(--muted)">
+              Çalışma: 7/24 izleme + raporlama mantığına uygun sistem tasarımı
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">© 2026 AIGIS Projesi • Tüm hakları saklıdır</div>
+    </footer>
 
     <script>
-      function updateViolations() {
-        fetch("/api/data")
-          .then((response) => response.json())
-          .then((data) => {
-            const list = document.getElementById("violation-list");
-            const countSpan = document.getElementById("stat-violation");
-
-            if (data.length > 0) {
-              list.innerHTML = ""; // Listeyi temizle
-              countSpan.innerText = data[0].id; // Toplam sayıyı ID'den uyduruyoruz şimdilik
-
-              data.forEach((item) => {
-                const html = `
-                            <div class="violation-card">
-                                <strong>${item.type}</strong><br>
-                                <small class="text-muted">${item.timestamp}</small><br>
-                                <a href="${item.image}" target="_blank" class="btn btn-sm btn-outline-danger mt-1">Fotoğrafı Gör</a>
-                            </div>
-                        `;
-                list.innerHTML += html;
-              });
-            }
-          })
-          .catch((error) => console.error("Hata:", error));
-      }
-
-      // Her 2 saniyede bir verileri güncelle
-      setInterval(updateViolations, 2000);
-
-      // Sayfa açılınca hemen güncelle
-      updateViolations();
+      window.addEventListener("scroll", () => {
+        const header = document.querySelector("header");
+        if (window.scrollY > 20) header.classList.add("scrolled");
+        else header.classList.remove("scrolled");
+      });
     </script>
   </body>
 </html>

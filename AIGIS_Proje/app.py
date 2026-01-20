@@ -8,6 +8,7 @@ from ultralytics import YOLO
 
 app = Flask(__name__)
 
+# --- AYARLAR ---
 MODEL_PATH = 'models/best.pt' 
 SAVE_DIR = "static/captures"
 
@@ -17,12 +18,12 @@ if not os.path.exists(SAVE_DIR):
 # Modeli Yükle
 try:
     model = YOLO(MODEL_PATH)
-    print("✅ Eğitilmiş model yüklendi.")
+    print("✅ Özel model yüklendi.")
 except:
-    print("⚠️ best.pt bulunamadı, standart YOLOv8n kullanılıyor.")
+    print("⚠️ best.pt bulunamadı, standart model kullanılıyor.")
     model = YOLO('yolov8n.pt')
 
-# --- VERİTABANI KURULUMU ---
+# --- VERİTABANI ---
 def init_db():
     conn = sqlite3.connect('aigis.db')
     c = conn.cursor()
@@ -36,83 +37,83 @@ def init_db():
 
 init_db()
 
-# names: ['boots', 'gloves', 'helmet', 'human', 'vest']
-ID_BOOTS = 0
-ID_GLOVES = 1
-ID_HELMET = 2
-ID_HUMAN = 3
-ID_VEST = 4
+# --- YAPAY ZEKA MANTIĞI ---
+# ID Listesi: 0:boots, 1:gloves, 2:helmet, 3:human, 4:vest
+ID_BOOTS, ID_GLOVES, ID_HELMET, ID_HUMAN, ID_VEST = 0, 1, 2, 3, 4
 
 last_alert_time = 0 
 
 def detect_violations(frame):
     global last_alert_time
-    
-    # YOLO Tahmini
     results = model(frame, verbose=False)
-    # Çizimleri kareye ekle
     annotated_frame = results[0].plot()
-
-    detected_ids = results[0].boxes.cls.cpu().numpy().astype(int)
     
+    detected_ids = results[0].boxes.cls.cpu().numpy().astype(int)
     violation_detected = False
     violation_type = ""
 
-    # MANTIK: Sahada İNSAN var mı?
+    # Mantık: İnsan var ama (Kask YOK veya Yelek YOK)
     if ID_HUMAN in detected_ids:
-        
         has_helmet = ID_HELMET in detected_ids
         has_vest = ID_VEST in detected_ids
         
-        # Kural 1: Baret Kontrolü
         if not has_helmet:
             violation_detected = True
-            violation_type = "İHLAL: Baret Takılmamış!"
-        
-        # Kural 2: Yelek Kontrolü (Eğer baret varsa ama yelek yoksa bunu yaz)
+            violation_type = "Baret Takılmamış"
         elif not has_vest:
             violation_detected = True
-            violation_type = "İHLAL: Yelek Giyilmemiş!"
-            
-    # --- KAYIT İŞLEMİ ---
-    # Eğer ihlal varsa ve son uyarıdan bu yana 5 saniye geçtiyse kaydet
+            violation_type = "Yelek Giyilmemiş"
+
+    # Kayıt İşlemi
     current_time = time.time()
-    
     if violation_detected and (current_time - last_alert_time > 5):
         timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         filename = f"violation_{int(current_time)}.jpg"
-        filepath = os.path.join(SAVE_DIR, filename)
+        # Resim yolunu 'static/' olmadan kaydediyoruz ki HTML'de rahat kullanalım
+        db_path = f"captures/{filename}" 
+        full_path = os.path.join(SAVE_DIR, filename)
         
-        # O anki kareyi kaydet
-        cv2.imwrite(filepath, annotated_frame)
+        cv2.imwrite(full_path, annotated_frame)
         
-        # Veritabanına Yaz
         conn = sqlite3.connect('aigis.db')
         c = conn.cursor()
         c.execute("INSERT INTO violations (type, timestamp, image_path) VALUES (?, ?, ?)",
-                  (violation_type, timestamp, filepath))
+                  (violation_type, timestamp, db_path))
         conn.commit()
         conn.close()
         
         last_alert_time = current_time
-        print(f"🚨 {violation_type} - Kaydedildi: {timestamp}")
+        print(f"🚨 {violation_type} Kaydedildi!")
 
     return annotated_frame
 
-# --- FLASK ROTLARI ---
+# --- SAYFA YÖNLENDİRMELERİ (ROUTING) ---
+
 @app.route('/')
-def index():
+def ana_sayfa():
     return render_template('index.html')
 
+@app.route('/index.html')
+def index_redirect():
+    return render_template('index.html')
+
+@app.route('/yonetim.html')
+def yonetim():
+    return render_template('yonetim.html')
+
+@app.route('/panel.html')
+def panel():
+    return render_template('panel.html')
+
+# --- VİDEO VE DATA API ---
+
 def generate_frames():
-    cap = cv2.VideoCapture(0) # Bilgisayar kamerasını aç
+    cap = cv2.VideoCapture(0)
     while True:
         success, frame = cap.read()
         if not success:
             break
-        
         frame = detect_violations(frame)
-        
         ret, buffer = cv2.imencode('.jpg', frame)
         frame = buffer.tobytes()
         yield (b'--frame\r\n'
@@ -137,7 +138,7 @@ def get_data():
             "id": row["id"],
             "type": row["type"],
             "timestamp": row["timestamp"],
-            "image": row["image_path"]
+            "image": row["image_path"] # static/captures/... dönecek
         })
     return jsonify(data)
 

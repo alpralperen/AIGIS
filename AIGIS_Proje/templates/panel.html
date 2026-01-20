@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AIGIS - Yönetim Paneli</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --bg0:#05081a; --bg2:#0d1b3d;
+      --text:#eef3ff; --muted:#cbd6ff;
+      --accent:#00bfff; --accent2:#2b7cff;
+      --shadow: 0 18px 50px rgba(0,0,0,.45);
+      --danger: #ff4757;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:'Inter',sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 20% 10%, rgba(0,191,255,.15), transparent 60%),
+        radial-gradient(900px 700px at 80% 20%, rgba(43,124,255,.18), transparent 55%),
+        linear-gradient(120deg, var(--bg0), var(--bg2));
+      min-height:100vh;
+      padding: 28px;
+    }
+    .top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom: 18px;
+    }
+    h1{ font-size: 1.8rem; font-weight: 800; color: var(--text); }
+    a.btn-back{
+      color: var(--text); text-decoration:none; font-weight:800;
+      padding: 10px 14px; border-radius: 12px;
+      background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12);
+      transition:.2s;
+    }
+    a.btn-back:hover{border-color: rgba(0,191,255,.5); transform: translateY(-1px)}
+    
+    .box{
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    /* YENİ EKLENEN CSS: Kamera ve Liste Düzeni */
+    .dashboard-layout {
+        display: grid;
+        grid-template-columns: 1.8fr 1.2fr;
+        gap: 20px;
+    }
+    .camera-container {
+        border-radius: 16px;
+        overflow: hidden;
+        border: 2px solid rgba(0, 191, 255, 0.3);
+        box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        background: #000;
+        min-height: 400px;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .camera-container img { width: 100%; height: auto; display: block; }
+    
+    .sidebar {
+        display: flex; flex-direction: column; gap: 15px;
+        max-height: 600px; overflow-y: auto;
+    }
+    .stat-card {
+        padding: 15px;
+        border-radius: 14px;
+        background: rgba(255,255,255,.05);
+        border: 1px solid rgba(255,255,255,.10);
+    }
+    .stat-card b { color: var(--accent); display: block; margin-bottom: 5px; font-size: 1.1rem; }
+    
+    .violation-list { display: grid; gap: 10px; }
+    .violation-item {
+        background: rgba(13, 27, 61, 0.6);
+        border-left: 4px solid var(--danger);
+        padding: 12px;
+        border-radius: 8px;
+        display: flex; justify-content: space-between; align-items: center;
+        transition: .3s;
+    }
+    .violation-item:hover { background: rgba(255, 71, 87, 0.1); }
+    .v-info b { display: block; font-size: 0.95rem; color: #fff; }
+    .v-info span { font-size: 0.85rem; color: var(--muted); }
+    .v-img {
+        width: 60px; height: 40px; border-radius: 6px; object-fit: cover;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    @media(max-width:900px){ .dashboard-layout{grid-template-columns: 1fr} }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1>📡 AIGIS Canlı Yönetim Paneli</h1>
+    <a class="btn-back" href="yonetim.html">Geri Dön</a>
+  </div>
+
+  <div class="box">
+    
+    <div class="dashboard-layout">
+        <div>
+            <div class="camera-container">
+                <img src="{{ url_for('video_feed') }}" alt="Kamera Kapalı veya Yükleniyor...">
+            </div>
+            <div style="margin-top:15px; display:flex; gap:10px;">
+                <div class="stat-card" style="flex:1">
+                    <b>Sistem Durumu</b>
+                    <span style="color:#2ecc71">● Çevrimiçi (Aktif)</span>
+                </div>
+                <div class="stat-card" style="flex:1">
+                    <b>Aktif Model</b>
+                    <span>YOLOv8 - PPE Detection</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="stat-card" style="background: rgba(255, 71, 87, 0.1); border-color: rgba(255, 71, 87, 0.3);">
+                <b style="color: var(--danger)">⚠️ Son Tespit Edilen İhlaller</b>
+                <span>Sistem anlık olarak veritabanını tarıyor...</span>
+            </div>
+
+            <div id="violation-container" class="violation-list">
+                <div style="text-align:center; padding:20px; color:var(--muted)">Veri bekleniyor...</div>
+            </div>
+        </div>
+    </div>
+
+  </div>
+
+  <script>
+    function updateViolations() {
+        fetch('/api/data')
+        .then(response => response.json())
+        .then(data => {
+            const container = document.getElementById('violation-container');
+            
+            if(data.length > 0) {
+                container.innerHTML = ""; // Listeyi temizle
+                data.forEach(item => {
+                    // Resim yolunu düzelt (static klasöründen alması için)
+                    const imgUrl = "/static/" + item.image;
+                    
+                    const html = `
+                        <div class="violation-item">
+                            <div class="v-info">
+                                <b>${item.type}</b>
+                                <span>${item.timestamp}</span>
+                            </div>
+                            <a href="${imgUrl}" target="_blank">
+                                <img src="${imgUrl}" class="v-img">
+                            </a>
+                        </div>
+                    `;
+                    container.innerHTML += html;
+                });
+            }
+        })
+        .catch(err => console.error("Veri hatası:", err));
+    }
+
+    // Her 2 saniyede bir verileri güncelle
+    setInterval(updateViolations, 2000);
+    updateViolations(); // Başlangıçta bir kez çalıştır
+  </script>
+</body>
+</html>

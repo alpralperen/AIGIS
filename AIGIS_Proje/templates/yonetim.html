@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AIGIS - Yönetim Paneli</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --bg0:#05081a; --bg2:#0d1b3d;
+      --text:#eef3ff; --muted:#cbd6ff;
+      --accent:#00bfff; --accent2:#2b7cff;
+      --shadow: 0 18px 50px rgba(0,0,0,.45);
+      --radius: 18px; --max: 980px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:'Inter',sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 20% 10%, rgba(0,191,255,.15), transparent 60%),
+        radial-gradient(900px 700px at 80% 20%, rgba(43,124,255,.18), transparent 55%),
+        linear-gradient(120deg, var(--bg0), var(--bg2));
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 28px;
+    }
+    .box{
+      width:min(var(--max), 100%);
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 26px;
+    }
+    h1{
+      font-size: clamp(2rem, 3.2vw, 2.6rem);
+      font-weight:800;
+      letter-spacing:-0.4px;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent));
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      background-size:200% auto;
+      animation: shine 4s linear infinite;
+    }
+    @keyframes shine{to{background-position:200% center}}
+    p{
+      color: var(--muted);
+      line-height: 1.9;
+      font-size: 1.05rem;
+      margin-bottom: 18px;
+      max-width: 820px;
+    }
+    .btns{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top: 8px;
+    }
+    a.btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding: 12px 16px;
+      border-radius: 14px;
+      text-decoration:none;
+      font-weight:800;
+      border:1px solid rgba(255,255,255,.12);
+      transition:.25s;
+      color: var(--text);
+    }
+    .primary{
+      background: linear-gradient(90deg, rgba(0,191,255,.22), rgba(43,124,255,.22));
+      box-shadow: var(--shadow);
+    }
+    .primary:hover{transform: translateY(-2px); border-color: rgba(0,191,255,.55)}
+    .ghost{
+      background: rgba(255,255,255,.06);
+    }
+    .ghost:hover{transform: translateY(-2px); border-color: rgba(255,255,255,.22)}
+    .mini{
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,.10);
+      color: rgba(203,214,255,.9);
+      line-height: 1.8;
+      font-size: .98rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Yönetim Paneli</h1>
+    <p>
+      Bu sayfa AIGIS’in yönetim ekranlarına geçiş alanıdır. Buradan ihlalleri inceleme,
+      raporları görme ve sistem durumunu takip etme gibi işlemler için panel sayfasına geçebilirsin.
+    </p>
+
+    <div class="btns">
+      <a class="btn primary" href="panel.html">Yönetim Paneli Sayfasını Aç</a>
+      <a class="btn ghost" href="index.html">Ana Sayfaya Dön</a>
+    </div>
+
+    <div class="mini">
+      Not: Şimdilik demo amaçlı sayfa. Panel.html içine istediğin panel tasarımını/ekran görüntüsünü daha sonra koyabiliriz.
+    </div>
+  </div>
+</body>
+</html>
